@@ -13,6 +13,21 @@ pipeline {
         sh 'docker run my-flask-app python -m pytest app/tests/'
       }
     }
+
+    stage('SonarQube Analysis') {
+  steps {
+    withSonarQubeEnv('SonarQube') {
+      bat '''
+        sonar-scanner \
+        -Dsonar.projectKey=gscomp383-app \
+        -Dsonar.sources=. \
+        -Dsonar.host.url=http://host.docker.internal:9000
+      '''
+    }
+  }
+}
+
+
     stage('Deploy') {
       steps {
         withCredentials([usernamePassword(credentialsId: "${DOCKER_REGISTRY_CREDS}", passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
